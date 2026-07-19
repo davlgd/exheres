@@ -1,0 +1,54 @@
+# Copyright 2026 davlgd <1110600+davlgd@users.noreply.github.com>
+# Distributed under the terms of the GNU General Public License v2
+
+require cargo [ crate_path=crates/edit rust_minimum_version=1.93 ]
+require github [ user=microsoft project=edit tag=v${PV} ]
+require freedesktop-desktop gtk-icon-cache
+
+SUMMARY="A simple terminal text editor, inspired by MS-DOS Edit"
+
+LICENCES="MIT"
+SLOT="0"
+PLATFORMS="~amd64 ~armv8"
+MYOPTIONS=""
+
+DEPENDENCIES="
+    build:
+        virtual/pkg-config
+    build+run:
+        dev-libs/icu:= [[ note = [ dlopened for search and replace ] ]]
+"
+
+CARGO_SRC_TEST_PARAMS=(
+    --
+    # the ignored test checks that ICU can be loaded
+    --include-ignored
+)
+
+src_configure() {
+    # The runtime detection of the ICU version doesn't follow our alternatives symlinks
+    local icu_version=$(ever major $(${PKG_CONFIG} --modversion icu-uc))
+
+    export EDIT_CFG_ICUUC_SONAME=libicuuc.so.${icu_version}
+    export EDIT_CFG_ICUI18N_SONAME=libicui18n.so.${icu_version}
+    export EDIT_CFG_ICU_RENAMING_VERSION=${icu_version}
+
+    cargo_src_configure
+}
+
+src_install() {
+    cargo_src_install
+
+    # Upstream recommends msedit as the main name, with edit as an alias
+    edo mv "${IMAGE}"/usr/$(exhost --target)/bin/{,ms}edit
+    dosym msedit /usr/$(exhost --target)/bin/edit
+
+    doman assets/manpage/edit.1
+
+    insinto /usr/share/applications
+    doins assets/com.microsoft.edit.desktop
+
+    insinto /usr/share/icons/hicolor/scalable/apps
+    doins assets/edit.svg
+}
+
