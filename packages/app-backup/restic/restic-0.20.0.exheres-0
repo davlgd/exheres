@@ -1,7 +1,7 @@
 # Copyright 2026 davlgd <1110600+davlgd@users.noreply.github.com>
 # Distributed under the terms of the GNU General Public License v2
 
-require go [ go_minimum_version=1.25.8 package_path=./cmd/restic ] github [ user="restic" tag=v${PV} ]
+require go [ go_minimum_version=1.26.10 package_path=./cmd/restic ] github [ user="restic" tag=v${PV} ]
 require bash-completion zsh-completion
 
 SUMMARY="Fast, secure, efficient backup program"
