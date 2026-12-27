@@ -33,9 +33,11 @@ src_test() {
     # the server tests bind unix sockets under a hardcoded /tmp
     esandbox allow_net "unix:/tmp/ls-test-*.sock"
     esandbox allow_net "unix:/tmp/ls-sync-*/s"
+    esandbox allow_net "unix:/tmp/ls*/s.sock"
 
     go_src_test
 
+    esandbox disallow_net "unix:/tmp/ls*/s.sock"
     esandbox disallow_net "unix:/tmp/ls-sync-*/s"
     esandbox disallow_net "unix:/tmp/ls-test-*.sock"
 }
