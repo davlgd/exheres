@@ -1,10 +1,11 @@
 # Copyright 2024 davlgd <1110600+davlgd@users.noreply.github.com>
 # Distributed under the terms of the GNU General Public License v2
 
-require github [ user=helix-editor force_git_clone=true ]
 require cargo [ crate_path=${PN}-term ]
+# This tarball also ships the sources of the tree-sitter grammars, fetched during the build otherwise
+require github [ user=helix-editor release=${PV} pnv=${PNV}-source suffix=tar.xz ]
 
-SUMMARY="An extremely fast Python package installer and resolver, written in Rust"
+SUMMARY="A post-modern modal text editor"
 HOMEPAGE="https://${PN}-editor.com/"
 
 LICENCES="MPL-2.0"
@@ -12,10 +13,20 @@ SLOT="0"
 PLATFORMS="~amd64 ~armv8"
 MYOPTIONS=""
 
-CARGO_SRC_TEST_PARAMS=( --bins --profile opt )
-CARGO_SRC_COMPILE_PARAMS=( --bins --profile opt )
+DEPENDENCIES="
+    build:
+        dev-scm/git [[ note = [ checks the revision of the grammars ] ]]
+"
+
+WORK="${WORKBASE}"
+
+CARGO_SRC_TEST_PARAMS=( --bins )
+CARGO_SRC_COMPILE_PARAMS=( --bins )
 
 src_compile() {
+    # Same settings as upstream's opt profile, cargo refuses --profile with --release
+    export CARGO_PROFILE_RELEASE_LTO=fat
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
     export HELIX_DEFAULT_RUNTIME="/usr/$(exhost --target)/lib/${PN}/runtime"
     cargo_src_compile
 }
@@ -23,9 +34,8 @@ src_compile() {
 src_install() {
     cargo_src_install
 
-    edo find runtime -type d -name .git -exec rm -rf {} +
-    edo find runtime -type d -empty -delete
+    # Only the compiled grammars are needed at runtime
+    edo rm -r runtime/grammars/sources
     insinto "/usr/$(exhost --target)/lib/${PN}"
     doins -r runtime
 }
-
