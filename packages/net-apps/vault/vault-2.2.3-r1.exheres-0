@@ -3,14 +3,13 @@
 
 require go [ go_minimum_version=1.27.4 ] github [ user="hashicorp" tag=v${PV} ]
 
-# Get these values from the scripts/build.sh script in the repository
-GIT_COMMIT="503be623a3697e8c10c254dc87d26492c46753e1"
-GIT_DIRTY="+CHANGES"
-BUILD_DATE="2025-01-29T13:57:54Z"
+# Commit of the release tag and its date, to update with each version
+GIT_COMMIT="3631218127df4bcfc3abc48622ac262e43d48470"
+BUILD_DATE="2026-12-21T19:43:56Z"
 
 SUMMARY="A tool for secrets management, encryption as a service, and privileged access management"
 
-LICENCES="BSL 1.1"
+LICENCES="BUSL-1.1"
 SLOT="0"
 PLATFORMS="~amd64 ~armv7 ~armv8"
 MYOPTIONS=""
@@ -19,7 +18,7 @@ DEPENDENCIES=""
 
 src_compile() {
     edo go build \
-    -ldflags "${LD_FLAGS} -X github.com/hashicorp/vault/version.GitCommit='${GIT_COMMIT}${GIT_DIRTY}' -X github.com/hashicorp/vault/version.BuildDate=${BUILD_DATE}" \
+    -ldflags "${LD_FLAGS} -X github.com/hashicorp/vault/version.GitCommit=${GIT_COMMIT} -X github.com/hashicorp/vault/version.BuildDate=${BUILD_DATE}" \
     -o "bin/${PN}" \
     -tags ${PN} \
     .
