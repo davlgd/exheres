@@ -10,5 +10,10 @@ SLOT="0"
 PLATFORMS="~amd64 ~armv7 ~armv8"
 MYOPTIONS=""
 
-DEPENDENCIES=""
+DEPENDENCIES="
+    run:
+        media/ffmpeg:*[h264][providers:x264][vpx] [[
+            note = [ x264 for MP4 output, vpx for WebM ]
+        ]]
+"
 
