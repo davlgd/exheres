@@ -20,6 +20,8 @@ DEPENDENCIES="
 "
 
 CARGO_SRC_TEST_PARAMS=(
+    # a doctest expects a panic which only happens in debug builds
+    --lib --bins
     --
     # the ignored test checks that ICU can be loaded
     --include-ignored
