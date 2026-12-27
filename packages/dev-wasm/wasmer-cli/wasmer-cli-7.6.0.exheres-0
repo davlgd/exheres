@@ -1,7 +1,7 @@
 # Copyright 2024 davlgd <1110600+davlgd@users.noreply.github.com>
 # Distributed under the terms of the GNU General Public License v2
 
-require cargo [ rust_minimum_version=1.96 ]
+require cargo [ rust_minimum_version=1.99 ]
 
 SUMMARY="High-performance WebAssembly runtime"
 HOMEPAGE="https://wasmer.io"
@@ -12,6 +12,9 @@ PLATFORMS="~amd64 ~armv8"
 MYOPTIONS=""
 
 DEPENDENCIES=""
+
+# No compiler is enabled by default, and wasmer can't run anything without one
+ECARGO_FEATURES=( cranelift )
 
 CARGO_SRC_TEST_PARAMS=(
     --bins
